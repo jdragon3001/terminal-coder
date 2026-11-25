@@ -3,7 +3,7 @@
   "displayName": "Project Logo",
   "description": "Shows the project's logo in the sidebar so you can tell VS Code windows apart.",
   "publisher": "jdragon3001",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "license": "UNLICENSED",
   "private": true,
   "engines": { "vscode": "^1.90.0" },
@@ -12,7 +12,17 @@
   "contributes": {
     "views": {
       "explorer": [
-        { "type": "webview", "id": "projectLogo.view", "name": "Project" }
+        { "type": "webview", "id": "projectLogo.view", "name": "Terminal Coder" }
+      ]
+    },
+    "commands": [
+      { "command": "projectLogo.changeLogo", "title": "Change Logo", "category": "Terminal Coder", "icon": "$(file-media)" },
+      { "command": "projectLogo.rename", "title": "Rename Project", "category": "Terminal Coder", "icon": "$(edit)" }
+    ],
+    "menus": {
+      "view/title": [
+        { "command": "projectLogo.changeLogo", "when": "view == projectLogo.view", "group": "navigation@1" },
+        { "command": "projectLogo.rename", "when": "view == projectLogo.view", "group": "navigation@2" }
       ]
     }
   },

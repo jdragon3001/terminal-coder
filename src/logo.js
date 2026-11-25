@@ -50,4 +50,32 @@ function monogramSvg(name) {
     `font-weight="700" font-size="112" fill="#fff">${initials(name)}</text></svg>`;
 }
 
-module.exports = { findLogo, monogramSvg, initials };
+// A name set from the sidebar lives beside the logo override, so the notification hook reads it too.
+const NAME_FILE = path.join('.vscode', 'project-name');
+
+function readName(root, fallback) {
+  try { return fs.readFileSync(path.join(root, NAME_FILE), 'utf8').trim() || fallback; } catch { return fallback; }
+}
+
+// An empty name removes the file, so the folder's own name shows again.
+function writeName(root, name) {
+  const file = path.join(root, NAME_FILE);
+  if (!name.trim()) return fs.rmSync(file, { force: true });
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.writeFileSync(file, name.trim() + '\n');
+}
+
+// Copies the picture to `.vscode/logo.<ext>`, which findLogo checks first. Older `.vscode/logo.*`
+// files go, or a leftover logo.png would outrank a new logo.svg. The source is read before
+// anything is deleted, because it may be one of those files.
+function setLogo(root, source) {
+  const data = fs.readFileSync(source);
+  const dir = path.join(root, '.vscode');
+  fs.mkdirSync(dir, { recursive: true });
+  for (const f of fs.readdirSync(dir)) {
+    if (EXTS.some(e => f.toLowerCase() === 'logo' + e)) fs.rmSync(path.join(dir, f));
+  }
+  fs.writeFileSync(path.join(dir, 'logo' + path.extname(source).toLowerCase()), data);
+}
+
+module.exports = { findLogo, monogramSvg, initials, readName, writeName, setLogo, EXTS };

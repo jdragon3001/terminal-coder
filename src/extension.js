@@ -1,6 +1,6 @@
 const vscode = require('vscode');
 const path = require('path');
-const { findLogo, monogramSvg } = require('./logo');
+const { findLogo, monogramSvg, readName, writeName, setLogo, EXTS } = require('./logo');
 
 class LogoView {
   resolveWebviewView(view) {
@@ -12,7 +12,8 @@ class LogoView {
   render() {
     if (!this.view) return;
     const folder = vscode.workspace.workspaceFolders?.[0];
-    const name = vscode.workspace.name || (folder ? path.basename(folder.uri.fsPath) : 'No folder');
+    const fallback = vscode.workspace.name || (folder ? path.basename(folder.uri.fsPath) : 'No folder');
+    const name = folder ? readName(folder.uri.fsPath, fallback) : fallback;
     const logo = folder && findLogo(folder.uri.fsPath);
     const webview = this.view.webview;
     webview.options = { localResourceRoots: logo ? [vscode.Uri.file(path.dirname(logo))] : [] };
@@ -35,8 +36,29 @@ function activate(context) {
   const refresh = () => view.render();
   const watcher = vscode.workspace.createFileSystemWatcher(
     '**/{logo,icon,favicon,apple-touch-icon,brand,mark}*.{png,svg,jpg,jpeg,webp,ico}');
+  const root = () => vscode.workspace.workspaceFolders?.[0]?.uri.fsPath;
   context.subscriptions.push(
     vscode.window.registerWebviewViewProvider('projectLogo.view', view),
+    vscode.commands.registerCommand('projectLogo.changeLogo', async () => {
+      if (!root()) return;
+      const [file] = await vscode.window.showOpenDialog({
+        canSelectMany: false, openLabel: 'Use as logo',
+        filters: { Images: EXTS.map(e => e.slice(1)) },
+      }) || [];
+      if (!file) return;
+      setLogo(root(), file.fsPath);
+      refresh();
+    }),
+    vscode.commands.registerCommand('projectLogo.rename', async () => {
+      if (!root()) return;
+      const name = await vscode.window.showInputBox({
+        prompt: 'Name shown beside the logo and on notifications. Leave empty to use the folder name.',
+        value: readName(root(), ''),
+      });
+      if (name === undefined) return;
+      writeName(root(), name);
+      refresh();
+    }),
     vscode.workspace.onDidChangeWorkspaceFolders(refresh),
     watcher, watcher.onDidCreate(refresh), watcher.onDidDelete(refresh), watcher.onDidChange(refresh),
   );

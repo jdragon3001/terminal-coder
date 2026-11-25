@@ -3,7 +3,7 @@ const assert = require('node:assert');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { findLogo, monogramSvg, initials } = require('../src/logo');
+const { findLogo, monogramSvg, initials, readName, writeName, setLogo } = require('../src/logo');
 
 function project(files) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'logo-'));
@@ -40,4 +40,28 @@ test('projects without a logo get initials on a stable colour', () => {
   assert.strictEqual(monogramSvg('alpha'), monogramSvg('alpha'));
   assert.notStrictEqual(monogramSvg('alpha'), monogramSvg('bravo'));
   assert.strictEqual(initials('<script>'), 'SC');
+});
+
+test('a logo chosen in the sidebar replaces the old override and beats project files', () => {
+  const root = project(['public/logo.png', '.vscode/logo.png', 'pick/new.SVG']);
+  setLogo(root, path.join(root, 'pick/new.SVG'));
+  assert.strictEqual(findLogo(root), path.join(root, '.vscode/logo.svg'));
+  assert.ok(!fs.existsSync(path.join(root, '.vscode/logo.png')));
+});
+
+test('re-choosing the current override keeps the picture', () => {
+  const root = project([]);
+  fs.mkdirSync(path.join(root, '.vscode'));
+  fs.writeFileSync(path.join(root, '.vscode/logo.png'), 'img');
+  setLogo(root, path.join(root, '.vscode/logo.png'));
+  assert.strictEqual(fs.readFileSync(path.join(root, '.vscode/logo.png'), 'utf8'), 'img');
+});
+
+test('a name set in the sidebar wins, and an empty one restores the folder name', () => {
+  const root = project([]);
+  assert.strictEqual(readName(root, 'folder'), 'folder');
+  writeName(root, '  Terminal Coder ');
+  assert.strictEqual(readName(root, 'folder'), 'Terminal Coder');
+  writeName(root, '');
+  assert.strictEqual(readName(root, 'folder'), 'folder');
 });
