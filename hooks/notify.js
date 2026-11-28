@@ -98,6 +98,8 @@ function clean(text, max) {
 }
 
 function main() {
+  // Headless runs (`claude -p`, the Agent SDK) have nobody watching, so they stay silent.
+  if ((process.env.CLAUDE_CODE_ENTRYPOINT || '').startsWith('sdk-')) return;
   if (!BASE_APP) return;
   const input = JSON.parse(fs.readFileSync(0, 'utf8') || '{}');
   if (input.stop_hook_active) return;
