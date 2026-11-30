@@ -65,3 +65,34 @@ test('a name set in the sidebar wins, and an empty one restores the folder name'
   writeName(root, '');
   assert.strictEqual(readName(root, 'folder'), 'folder');
 });
+
+test('each project gets its own title bar colour, as hex VS Code accepts', () => {
+  const { titleBarColors, hslHex, nameColor } = require('../src/logo');
+  assert.strictEqual(hslHex(0, 100, 50), '#ff0000');
+  assert.strictEqual(hslHex(120, 100, 25), '#008000');
+  assert.notStrictEqual(nameColor('alpha'), nameColor('bravo'));
+  const a = titleBarColors(nameColor('alpha'));
+  assert.strictEqual(a['titleBar.activeBackground'], nameColor('alpha'));
+  for (const v of Object.values(a)) assert.match(v, /^#[0-9a-f]{6}([0-9a-f]{2})?$/);
+  assert.strictEqual(titleBarColors('#f5e663')['titleBar.activeForeground'], '#1b1b1b');
+});
+
+test('a colour chosen in the sidebar wins, and clearing it goes back to the name colour', () => {
+  const { projectColor, writeColor, readColor, nameColor } = require('../src/logo');
+  const root = project([]);
+  assert.strictEqual(projectColor(root, 'x'), nameColor('x'));
+  writeColor(root, '#2F62C9');
+  assert.strictEqual(projectColor(root, 'x'), '#2f62c9');
+  fs.writeFileSync(path.join(root, '.vscode/project-color'), 'not a colour');
+  assert.strictEqual(projectColor(root, 'x'), nameColor('x'));
+  writeColor(root, null);
+  assert.strictEqual(readColor(root), null);
+});
+
+test('the title bar badge embeds the logo, or the monogram when there is none', () => {
+  const { badgeSvg } = require('../src/logo');
+  const root = project([]);
+  assert.match(badgeSvg(root, 'Alpha', '#2f62c9'), /data:image\/svg\+xml;base64,/);
+  fs.writeFileSync(path.join(root, 'logo.png'), 'png-bytes');
+  assert.ok(badgeSvg(root, 'Alpha', '#2f62c9').includes(`data:image/png;base64,${Buffer.from('png-bytes').toString('base64')}`));
+});

@@ -6,7 +6,7 @@ const os = require('os');
 const path = require('path');
 const crypto = require('crypto');
 const { spawn, spawnSync } = require('child_process');
-const { findLogo, monogramSvg, readName } = require('../src/logo');
+const { findLogo, monogramSvg, readName, projectColor } = require('../src/logo');
 
 const BASE_APP = ['/opt/homebrew/opt/terminal-notifier/terminal-notifier.app',
   '/usr/local/opt/terminal-notifier/terminal-notifier.app'].find(fs.existsSync);
@@ -32,7 +32,7 @@ function lastAssistantText(input) {
 function imageFor(root, name) {
   const logo = findLogo(root);
   if (logo && !logo.toLowerCase().endsWith('.svg')) return logo;
-  const svg = logo ? fs.readFileSync(logo, 'utf8') : monogramSvg(name);
+  const svg = logo ? fs.readFileSync(logo, 'utf8') : monogramSvg(name, projectColor(root, name));
   const key = crypto.createHash('sha1').update(svg).digest('hex').slice(0, 16);
   const png = path.join(CACHE, `${key}-512.png`);
   if (fs.existsSync(png)) return png;

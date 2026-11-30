@@ -3,26 +3,256 @@
   "displayName": "Project Logo",
   "description": "Shows the project's logo in the sidebar so you can tell VS Code windows apart.",
   "publisher": "jdragon3001",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "license": "UNLICENSED",
   "private": true,
-  "engines": { "vscode": "^1.90.0" },
+  "engines": {
+    "vscode": "^1.90.0"
+  },
   "main": "./src/extension.js",
-  "activationEvents": ["onStartupFinished"],
+  "activationEvents": [
+    "onStartupFinished",
+    "onTerminalProfile:projectLogo.terminal"
+  ],
   "contributes": {
     "views": {
       "explorer": [
-        { "type": "webview", "id": "projectLogo.view", "name": "Terminal Coder" }
+        {
+          "type": "webview",
+          "id": "projectLogo.view",
+          "name": "Terminal Coder"
+        }
       ]
     },
     "commands": [
-      { "command": "projectLogo.changeLogo", "title": "Change Logo", "category": "Terminal Coder", "icon": "$(file-media)" },
-      { "command": "projectLogo.rename", "title": "Rename Project", "category": "Terminal Coder", "icon": "$(edit)" }
+      {
+        "command": "projectLogo.changeLogo",
+        "title": "Change Logo",
+        "category": "Terminal Coder",
+        "icon": "$(file-media)"
+      },
+      {
+        "command": "projectLogo.changeColor",
+        "title": "Change Colour",
+        "category": "Terminal Coder",
+        "icon": "$(symbol-color)"
+      },
+      {
+        "command": "projectLogo.rename",
+        "title": "Rename Project",
+        "category": "Terminal Coder",
+        "icon": "$(edit)"
+      },
+      {
+        "command": "projectLogo.slot1",
+        "title": "Terminal Coder",
+        "icon": "media/slots/slot-1.svg"
+      },
+      {
+        "command": "projectLogo.slot2",
+        "title": "Terminal Coder",
+        "icon": "media/slots/slot-2.svg"
+      },
+      {
+        "command": "projectLogo.slot3",
+        "title": "Terminal Coder",
+        "icon": "media/slots/slot-3.svg"
+      },
+      {
+        "command": "projectLogo.slot4",
+        "title": "Terminal Coder",
+        "icon": "media/slots/slot-4.svg"
+      },
+      {
+        "command": "projectLogo.slot5",
+        "title": "Terminal Coder",
+        "icon": "media/slots/slot-5.svg"
+      },
+      {
+        "command": "projectLogo.slot6",
+        "title": "Terminal Coder",
+        "icon": "media/slots/slot-6.svg"
+      },
+      {
+        "command": "projectLogo.slot7",
+        "title": "Terminal Coder",
+        "icon": "media/slots/slot-7.svg"
+      },
+      {
+        "command": "projectLogo.slot8",
+        "title": "Terminal Coder",
+        "icon": "media/slots/slot-8.svg"
+      },
+      {
+        "command": "projectLogo.slot9",
+        "title": "Terminal Coder",
+        "icon": "media/slots/slot-9.svg"
+      },
+      {
+        "command": "projectLogo.slot10",
+        "title": "Terminal Coder",
+        "icon": "media/slots/slot-10.svg"
+      },
+      {
+        "command": "projectLogo.slot11",
+        "title": "Terminal Coder",
+        "icon": "media/slots/slot-11.svg"
+      },
+      {
+        "command": "projectLogo.slot12",
+        "title": "Terminal Coder",
+        "icon": "media/slots/slot-12.svg"
+      }
     ],
     "menus": {
       "view/title": [
-        { "command": "projectLogo.changeLogo", "when": "view == projectLogo.view", "group": "navigation@1" },
-        { "command": "projectLogo.rename", "when": "view == projectLogo.view", "group": "navigation@2" }
+        {
+          "command": "projectLogo.changeLogo",
+          "when": "view == projectLogo.view",
+          "group": "navigation@1"
+        },
+        {
+          "command": "projectLogo.changeColor",
+          "when": "view == projectLogo.view",
+          "group": "navigation@2"
+        },
+        {
+          "command": "projectLogo.rename",
+          "when": "view == projectLogo.view",
+          "group": "navigation@3"
+        }
+      ],
+      "titleBar": [
+        {
+          "command": "projectLogo.slot1",
+          "when": "projectLogo.slot == 1",
+          "group": "navigation",
+          "order": 0
+        },
+        {
+          "command": "projectLogo.slot2",
+          "when": "projectLogo.slot == 2",
+          "group": "navigation",
+          "order": 0
+        },
+        {
+          "command": "projectLogo.slot3",
+          "when": "projectLogo.slot == 3",
+          "group": "navigation",
+          "order": 0
+        },
+        {
+          "command": "projectLogo.slot4",
+          "when": "projectLogo.slot == 4",
+          "group": "navigation",
+          "order": 0
+        },
+        {
+          "command": "projectLogo.slot5",
+          "when": "projectLogo.slot == 5",
+          "group": "navigation",
+          "order": 0
+        },
+        {
+          "command": "projectLogo.slot6",
+          "when": "projectLogo.slot == 6",
+          "group": "navigation",
+          "order": 0
+        },
+        {
+          "command": "projectLogo.slot7",
+          "when": "projectLogo.slot == 7",
+          "group": "navigation",
+          "order": 0
+        },
+        {
+          "command": "projectLogo.slot8",
+          "when": "projectLogo.slot == 8",
+          "group": "navigation",
+          "order": 0
+        },
+        {
+          "command": "projectLogo.slot9",
+          "when": "projectLogo.slot == 9",
+          "group": "navigation",
+          "order": 0
+        },
+        {
+          "command": "projectLogo.slot10",
+          "when": "projectLogo.slot == 10",
+          "group": "navigation",
+          "order": 0
+        },
+        {
+          "command": "projectLogo.slot11",
+          "when": "projectLogo.slot == 11",
+          "group": "navigation",
+          "order": 0
+        },
+        {
+          "command": "projectLogo.slot12",
+          "when": "projectLogo.slot == 12",
+          "group": "navigation",
+          "order": 0
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "projectLogo.slot1",
+          "when": "false"
+        },
+        {
+          "command": "projectLogo.slot2",
+          "when": "false"
+        },
+        {
+          "command": "projectLogo.slot3",
+          "when": "false"
+        },
+        {
+          "command": "projectLogo.slot4",
+          "when": "false"
+        },
+        {
+          "command": "projectLogo.slot5",
+          "when": "false"
+        },
+        {
+          "command": "projectLogo.slot6",
+          "when": "false"
+        },
+        {
+          "command": "projectLogo.slot7",
+          "when": "false"
+        },
+        {
+          "command": "projectLogo.slot8",
+          "when": "false"
+        },
+        {
+          "command": "projectLogo.slot9",
+          "when": "false"
+        },
+        {
+          "command": "projectLogo.slot10",
+          "when": "false"
+        },
+        {
+          "command": "projectLogo.slot11",
+          "when": "false"
+        },
+        {
+          "command": "projectLogo.slot12",
+          "when": "false"
+        }
+      ]
+    },
+    "terminal": {
+      "profiles": [
+        {
+          "id": "projectLogo.terminal",
+          "title": "Terminal Coder"
+        }
       ]
     }
   },
@@ -30,5 +260,8 @@
     "test": "node --test test/",
     "package": "npx --yes @vscode/vsce package --allow-missing-repository --skip-license -o project-logo.vsix",
     "install-extension": "npm run package && \"/Applications/Visual Studio Code.app/Contents/Resources/app/bin/code\" --install-extension project-logo.vsix --force"
-  }
+  },
+  "enabledApiProposals": [
+    "contribTitleBar"
+  ]
 }
