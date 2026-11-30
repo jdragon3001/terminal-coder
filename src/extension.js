@@ -2,9 +2,11 @@ const vscode = require('vscode');
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
+const os = require('os');
 const { findLogo, monogramSvg, readName, writeName, setLogo, titleBarColors, projectColor, nameColor,
   writeColor, badgeSvg, PALETTE, EXTS } = require('./logo');
 const picker = require('./picker');
+const { wrapStatusLine } = require('../hooks/statusline');
 
 const root = () => vscode.workspace.workspaceFolders?.[0]?.uri.fsPath;
 
@@ -62,11 +64,30 @@ async function drawBadge(context, slot) {
 }
 
 // New terminals in this window open with the project's logo on their tab, through a terminal
-// profile set as this workspace's default. A default profile the user picked stays.
+// profile set as this workspace's default. A default profile the user picked stays. The active
+// terminal's logo also stays in the panel header once a second terminal opens the tab list.
 async function useLogoTerminals() {
   const config = vscode.workspace.getConfiguration('terminal.integrated');
+  if (config.inspect('tabs.showActiveTerminal')?.workspaceValue === undefined) {
+    await config.update('tabs.showActiveTerminal', 'always', vscode.ConfigurationTarget.Workspace);
+  }
   if (config.inspect('defaultProfile.osx')?.workspaceValue) return;
   await config.update('defaultProfile.osx', 'Terminal Coder', vscode.ConfigurationTarget.Workspace);
+}
+
+// A project with its own Claude Code status line (another tool may write one) hides the user's
+// global project-name line, so that project's line gets wrapped by the global one.
+function wrapClaudeStatusLine() {
+  const readJson = f => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch { return null; } };
+  const ours = readJson(path.join(os.homedir(), '.claude', 'settings.json'))?.statusLine?.command;
+  if (typeof ours !== 'string' || !ours.includes('statusline.js')) return;
+  const localFile = path.join(root(), '.claude', 'settings.local.json');
+  const local = readJson(localFile) || {};
+  const shared = readJson(path.join(root(), '.claude', 'settings.json')) || {};
+  const wrapped = wrapStatusLine(local.statusLine || shared.statusLine, ours);
+  if (!wrapped) return;
+  fs.mkdirSync(path.dirname(localFile), { recursive: true });
+  fs.writeFileSync(localFile, JSON.stringify({ ...local, statusLine: wrapped }, null, 2) + '\n');
 }
 
 // The logo (or monogram) and the project name, as shown at the top of the view and the picker.
@@ -208,6 +229,7 @@ async function activate(context) {
     await drawBadge(context, slot);
     await paintTitleBar(context);
     await useLogoTerminals();
+    try { wrapClaudeStatusLine(); } catch {}
   }
   // VS Code adds extension views to the Explorer collapsed, so open it once per project.
   // After that VS Code remembers the state, including the user collapsing it again.

@@ -96,3 +96,23 @@ test('the title bar badge embeds the logo, or the monogram when there is none', 
   fs.writeFileSync(path.join(root, 'logo.png'), 'png-bytes');
   assert.ok(badgeSvg(root, 'Alpha', '#2f62c9').includes(`data:image/png;base64,${Buffer.from('png-bytes').toString('base64')}`));
 });
+
+test('the status line shows the project name in its colour', () => {
+  const { line } = require('../hooks/statusline');
+  const root = project([]);
+  writeName(root, 'Alpha');
+  require('../src/logo').writeColor(root, '#2f62c9');
+  assert.strictEqual(line({ workspace: { project_dir: root } }, {}),
+    '\x1b[38;2;47;98;201m██\x1b[0m \x1b[1mAlpha\x1b[0m');
+});
+
+test("a project's own status line is wrapped once, keeping its other keys", () => {
+  const { wrapStatusLine } = require('../hooks/statusline');
+  const ours = 'node "/x/hooks/statusline.js"';
+  const theirs = { type: 'command', command: "python3 ~/.claude/hooks/bar.py 'a'", refreshInterval: 10 };
+  const wrapped = wrapStatusLine(theirs, ours);
+  assert.deepStrictEqual(wrapped, { type: 'command', refreshInterval: 10,
+    command: `${ours} 'python3 ~/.claude/hooks/bar.py '\\''a'\\'''` });
+  assert.strictEqual(wrapStatusLine(wrapped, ours), null);
+  assert.strictEqual(wrapStatusLine(undefined, ours), null);
+});
