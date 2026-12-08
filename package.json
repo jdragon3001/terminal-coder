@@ -4,7 +4,7 @@
   "description": "Shows the project's logo in the sidebar so you can tell VS Code windows apart.",
   "publisher": "jdragon3001",
   "version": "0.3.0",
-  "license": "UNLICENSED",
+  "license": "MIT",
   "private": true,
   "engines": {
     "vscode": "^1.90.0"
@@ -258,7 +258,7 @@
   },
   "scripts": {
     "test": "node --test test/",
-    "package": "npx --yes @vscode/vsce package --allow-missing-repository --skip-license -o project-logo.vsix",
+    "package": "npx --yes @vscode/vsce package --allow-missing-repository -o project-logo.vsix",
     "install-extension": "npm run package && \"/Applications/Visual Studio Code.app/Contents/Resources/app/bin/code\" --install-extension project-logo.vsix --force"
   },
   "enabledApiProposals": [
